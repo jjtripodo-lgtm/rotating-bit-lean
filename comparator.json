@@ -10,7 +10,8 @@
     "RotationMemory.theoremTwo",
     "RotationMemory.thresholdZero",
     "RotationMemory.deadlineCompression",
-    "Steering.theoremFive"
+    "Steering.theoremFive",
+    "RotationMemory.reachOne"
   ],
   "permitted_axioms": [
     "propext",
