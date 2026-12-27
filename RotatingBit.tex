@@ -1,0 +1,680 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.02in,right=1.02in,top=.96in,bottom=.94in,headheight=15pt,headsep=16pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor,fancyhdr,hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{pine}{HTML}{00685B}
+\definecolor{mist}{HTML}{E9F3F0}
+\definecolor{slate}{HTML}{465F71}
+\hypersetup{colorlinks=true,linkcolor=pine,urlcolor=pine,citecolor=pine,
+pdfauthor={John Tripodo},pdftitle={What memory reveals about a rotating bit}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate} What memory reveals}
+\fancyhead[R]{\sffamily\small\color{pine} QUANTUM MEMORY}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Research manuscript\quad / \quad 27 December 2026 UTC}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.8pt plus 1pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\ga}{\mathfrak g}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Herm}{\operatorname{Herm}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sect}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}{\sffamily\bfseries\color{pine}\small #1\quad}\hspace{1pt}{\sffamily\bfseries\color{ink}\Large #2}\par\vspace{4pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\par\endgroup}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\raggedbottom
+\linespread{1.025}\selectfont
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\Dtw}{D_{\mathrm{bin}}}
+\newcommand{\starD}{D_\star}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\claim}[1]{{\sffamily\bfseries\color{pine}#1}\par}
+\pdfbookmark[1]{The missing level}{main}
+{\sffamily\bfseries\color{ink}\fontsize{26}{31}\selectfont What memory reveals\par}
+{\sffamily\large\color{slate}The price of rotating a bit without recording its axis\par}
+{\sffamily\small John Tripodo\quad$\cdot$\quad Independent researcher\par}
+\vspace{4pt}
+Choose one of $n$ axes and put a fair sign on it. A memory receives this signed direction. After any sequence of rotation commands, one binary detector must return the correct projection on the first axis, in expectation. Can the memory carry the sign without leaving a readable record of which axis you chose?
+
+\boxtext{\textbf{Main result.} If a quantum memory can keep a bit ready for every rotation, then below a sharp size it must also remember something about the axis.}
+
+\lead{Theorem.} Write $\starD=2^{\lfloor n/2\rfloor}$ for $n\ge3$. Count all persistent levels. The device may use arbitrary quantum channels for the letters of a finite rotation alphabet generating a dense subgroup of $\SO(n)$. The word length is unbounded. For exact responses the following conclusions hold.
+
+\begin{itemize}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\item At $\starD$ levels the average of the two sign states can be identical for every axis. This is the familiar Clifford construction.
+\item Below $\starD$, a single measurement on the loaded memory can list fewer than $n/4$ axes and include the true axis with probability at least $1/2$, separately for every axis. The measurement can depend on the device.
+\item At $\starD-1$ levels the \emph{minimum readable information} about a uniformly chosen axis converges as $n\to\infty$ to
+\[
+   -\log_2\!\big(2\sqrt{\alpha(1-\alpha)}\big)=0.6761135\ldots\ \text{bits},
+     \qquad h_2(\alpha)=1/2,\quad 0<\alpha<1/2 .
+\]
+\end{itemize}
+
+\lead{When this applies.} Below the threshold a device exists precisely for $n+1\le D<\starD$. The first example has $n=6$, $D=7$. The window is empty for $n=3,4,5,7$.
+
+\lead{Losing one level has a nonvanishing cost.} Without the privacy requirement just $n+1$ levels always suffice. We determine the exact minimum information at each size and response accuracy, and prove it is attained by reversible controls with commuting sign averages. The lower bound uses no covariance or reversibility assumption on the hardware.
+
+\lead{Scope.} This is a theorem about finite quantum machines. The exact response condition can be checked through length $D^2-1$ at a specified size $D$ (Section 13). Noise changes this inference. Measuring the stored axis can disturb the sign. The specified terminal detector alone need not reveal the extra information.
+
+\sect{1}{A direction, a command sequence and one detector}
+
+Only $2n$ signed axes can be requested as inputs. The continuum of directions enters through compositions of the commands. No affine encoding of a ball is assumed.
+
+A load is $(i,s)$ with $1\le i\le n$, $s=\pm1$. The device stores a state $\rho_{i,s}$ on $\C^D$. A finite alphabet of letters $b$ has assigned rotations $g_b$ and fixed completely positive trace-preserving channels $\Phi_b$. For a word $w$, multiply in order of action, so $g_{ab}=g_b g_a$, and likewise for $\Phi$. The answer is $\pm1$ with mean
+\[
+     m(i,s,w)=\tr[B\,\Phi_w(\rho_{i,s})],\qquad -I\le B\le I .
+\]
+A fixed detector and fresh discarded ancillas are allowed. Every stored clock, seed, earlier input or other persistent degree of freedom is counted. The device has no later access to the load. Finite direct sums of matrix blocks fit this model by storing a classical sector in orthogonal subspaces.
+
+\lead{Visibility.} Assume the rotation words are dense in $\SO(n)$. For $0\le v\le1$ require the following for every input and every word, including the empty word.
+\[
+       \left|m(i,s,w)-s\langle e_1,g_w e_i\rangle\right|\le 1-v .       \tag{1}
+\]
+For binary probabilities the tolerance is $(1-v)/2$. A fixed gain $v$ multiplying the ideal answer satisfies (1). No composition rule for the channels is assumed beyond using the same channel for each occurrence of a letter.
+
+\lead{What can be learned.} The observer is not told the sign. The axis ensemble therefore consists of the averages
+\[
+    \tau_i=(\rho_{i,+}+\rho_{i,-})/2.
+\]
+Write $I$ also for the random axis when used in an information quantity. For uniform $I$ let $L_{\rm acc}=\max_M I(I;M)$, the largest Shannon mutual information attainable by one POVM on this ensemble. Let $\chi=S(\overline\tau)-n^{-1}\sum_i S(\tau_i)$ be its Holevo information. All logarithms in information quantities use base two. The Holevo bound gives $L_{\rm acc}\le\chi$, with equality for commuting states. We minimize each quantity separately over devices meeting (1). A perfectly hidden axis means the states $\tau_i$ coincide. This is equivalent to zero readable information because a binary measurement distinguishes any two different states with some advantage.
+
+\boxtext{\textbf{Why ask about the load?} A table of returns hides unused directions in the memory. For example, adjoining an unused level to all states and extending each control to preserve the original space leaves every reading unchanged. We ask instead which extra records are unavoidable in any implementation of the entire command language.}
+
+The axes are coordinates of a signal. The dimension $n$ need not be a spatial dimension. The result makes no assumption about the thermodynamic price of a measurement.
+
+\sect{2}{The operational theorem}
+
+Write $[n]=\{1,\ldots,n\}$. For a collection of layer sizes $\cL\subseteq\{0,\ldots,\lfloor(n-1)/2\rfloor\}$ put
+\[
+    \cS=\{S\subseteq[n]: |S|\in\cL\},\qquad
+    N(\cL)=\sum_{j\in\cL}\bin nj .
+\]
+The vertices $S$ form a graph. Neighbors differ by toggling one coordinate. Extend a distribution $p_i$ on this graph by zero outside it. Define
+\[
+     A_i(p_i)=\sum_{S\subseteq[n]}\sqrt{p_i(S)p_i(S\triangle\{i\})}.
+\]
+This is the affinity with the distribution obtained by toggling the true axis. Each edge contributes twice.
+
+\lead{Theorem 1.} Fix $0<v\le1$ and $D<\starD$. For every device satisfying (1), some $\cL$ with $N(\cL)\le D$ and a \emph{single} POVM on the original memory give output probabilities $p_i(S)$ on $\tau_i$ such that
+\[
+                           A_i(p_i)\ge v \quad(1\le i\le n).             \tag{2}
+\]
+Conversely, for every such family there is a device with $N(\cL)$ levels and unitary commands satisfying (1) whose sign averages are exactly $\operatorname{diag}p_i$. Its means can be chosen to equal $v$ times the ideal means for every word.
+
+\boxtext{The converse loads, averaged over sign, are obtained from the original averages by one fixed measurement followed by storage of its answer. Thus replacing the device can only reduce the ability to infer an address property, for any prior and any decision rule. The signed loads themselves need not be obtainable this way.}
+
+\lead{Reading a short list.} Let $b_i=\Pr_{p_i}(i\in S)$. Cauchy--Schwarz on the disjoint pairs of a toggle gives
+\[
+     v\le A_i(p_i)\le 2\sqrt{b_i(1-b_i)},\qquad
+     b_i\ge\beta(v):=\frac{1-\sqrt{1-v^2}}2 .                           \tag{3}
+\]
+Section 5 shows $|S|<n/4$ below $\starD$. At $v=1$ every $b_i$ equals $1/2$. No distributional assumption on the axis entered this proof.
+
+At $v=0$ a fair coin suffices. At $D\ge\starD$ zero leakage is possible at every visibility. We prove the lower reduction in Sections 3--6 and both constructions in Section 7.
+
+\sect{3}{Why irreversible letters cannot evade the test}
+
+\lead{Retain the rotation coordinate.} Close the monoid of all pairs $(g_w,\Phi_w)$ in $\SO(n)$ times the space of channels and call it $M$. It is compact. The rotation projection is onto by density. Even for positive words, recurrence of powers puts each generator's inverse in the closure. Condition (1) holds on all of $M$ by continuity, even when several channels accompany the same rotation. This is where the uniform quantifier over words enters.
+
+\lead{Mix within each rotation.} Let $C_g$ be the convex hull of the channels paired with $g$ in $M$. Each fibre is compact by finite dimensionality. All its members still pass (1), and bilinearity gives $C_g C_h\subseteq C_{gh}$. Choose $E\in C_I$ of least linear rank.
+
+For $X\in C_I$ with range contained in that of $E$, take a limit point $Y$ of the averages of $I,X,\ldots,X^{k-1}$. Then $Y\in C_I$ and $XY=Y$, since $(X^k-I)/k\to0$. Thus
+\[
+ \operatorname{ran}Y\subseteq\operatorname{ran}X\subseteq\operatorname{ran}E.
+\]
+Minimal rank makes these equal. Consequently $XE=E$. Taking $X=E$ and then $X=EZ$ gives $E^2=E$ and $EZE=E$ for every $Z\in C_I$.
+
+\lead{One action.} The sets $EC_gE$ multiply into $EC_{gh}E$ and $EC_IE=\{E\}$. Any member over $g^{-1}$ is therefore a common two-sided inverse of all members over $g$, with identity $E$. Hence $EC_gE=\{\Psi_g\}$ and $\Psi_g\Psi_h=\Psi_{gh}$. The graph is the compact image of $M$ under $(g,Z)\mapsto(g,EZE)$, so the action is continuous. It still passes (1).
+
+\lead{A concrete algebra.} Here is a matrix proof of the compression in [2]. Put $P=E^*$ and let $Q$ support the density of $\tr\circ P$. Positivity and faithfulness of trace give $P(Z^*Z)=0$ exactly when $ZQ=0$. Schwarz then gives $P(Z)=0$, so $P(ZQ)=P(Z)$.
+
+For $P(X)=X$ and $P(Y)=0$, apply $P$ to the Schwarz defect of $P$ at $X+tY$. Its constant term vanishes by idempotence. Positivity for every complex $t$ forces the linear terms to vanish, giving $P(X^*Y)=0$ and, by applying this to $X^*,Y^*$ and taking adjoints, $P(YX)=0$.
+
+Since $P(I-Q)=0$, cancellation gives $P((I-Q)X)=0$. Using $Y=(I-Q)X$ then gives $P(X^*(I-Q)X)=0$ and $(I-Q)XQ=0$. Apply this also to $X^*$ to see that $X$ commutes with $Q$. For fixed $X,W$, put $Z=XW-P(XW)$. The same cancellation twice gives $P(W^*X^*Z)=0=P(P(XW)^*Z)$, so $ZQ=0$. Hence $P(XW)Q=(XQ)(WQ)$.
+
+The matrices $XQ$ for fixed $X$ therefore form an ordinary $*$-algebra with unit $Q$. Compression and its inverse $P$ are completely positive. In the decomposition into full matrix blocks, the diagonal matrix units give orthogonal nonzero projections on the original space. Hence
+\[
+                              \sum_j d_j\le D .                        \tag{4}
+\]
+
+\sect{4}{Rotations on the smaller algebra}
+
+\lead{Reversible action.} Each $\Psi_g^*$ factors through $P$ and maps its range onto itself. On the concrete algebra it induces a unital completely positive map with completely positive inverse. Schwarz for the map and its inverse gives equality on every square $X^*X$, hence multiplicativity by polarization. The original state $\rho$ is represented on this algebra by the functional $Z\mapsto\tr(\rho P(Z))$. In particular any projection measurement summing to $Q$ pulls back under $P$ to a POVM summing to $I$.
+
+\lead{Choose implementers one at a time.} The connected group $\SO(n)$ fixes each central block, since its action permutes finitely many minimal central projections continuously. Every automorphism of a full complex matrix algebra is inner. Indeed, the images of the diagonal matrix units select orthogonal lines, and the images of the first column carry one unit vector on the first line to a compatible basis. Implementers are unique up to phase since the commutant consists of scalars.
+
+For each $g$ choose a block diagonal unitary $U_g$ implementing the restricted state action. The phases may vary independently across blocks. They cancel on block diagonal states, so conjugations compose exactly. With $B_0=P(B)Q$ and the same symbols for restricted loads, we obtain
+\[
+ \left|\tr(B_0 U_g\rho_{i,s}U_g^*)-s\langle e_1,g e_i\rangle\right|
+                 \le 1-v \qquad(g\in\SO(n)).                          \tag{5}
+\]
+No continuous choice of implementing matrices is needed.
+
+\lead{Average the detector.} Let $F$ be the diagonal signs of determinant one, with $fe_i=\epsilon_i(f)e_i$. Choose $g_i e_i=e_1$. Form the Hermitian contraction
+\[
+ X_i=|F|^{-1}\sum_{f\in F}\epsilon_i(f) U_{g_i f}^* B_0 U_{g_i f}.
+\]
+Translation in the sum gives $U_h^* X_i U_h=\epsilon_i(h)X_i$ for $h\in F$. Equation (5) on each summand gives
+\[
+       \tr((\rho_{i,+}-\rho_{i,-})X_i)\ge 2v .
+\]
+The sign states and their midpoint have stayed unchanged. The detectors $X_i$ are proof devices. Only the one measurement in Section 6 will be used to infer the axis.
+
+\sect{5}{Why only small subsets are available}
+
+\lead{Two kinds of blocks.} On one block choose a reference axis $a$. Normalize implementers $C_j$ of the flips of $a,j$ to square to one. These generators commute up to scalar, necessarily a sign by squaring. Permuting the axes by determinant-positive signed permutations conjugates the generators up to phase, so the sign is common to every ordered triple of distinct axes, independently of $a$.
+
+\lead{Negative sign.} A nonzero space with $m$ anticommuting involutions costs $2^{\lfloor m/2\rfloor}$ dimensions. Indeed the product of the last two is nonscalar (it anticommutes with the last) and commutes with the others. Subtract an eigenvalue times the identity. Kernel and image are both nonzero and invariant under the remaining generators. Rank-nullity gives the claim by induction.
+
+For odd $n$, take $m=n-1$. For even $n$, if $X_i$ is nonzero on this block, choose $a\ne i$. Then $X_i$ anticommutes with $C_i$ and commutes with the other $n-2$ generators. Thus $X_i$ is nonscalar. Subtract an eigenvalue times the identity from $X_i$ and apply the bound to the kernel and image separately. This costs $2\cdot 2^{(n-2)/2}$. Thus below $\starD$ all negative blocks contribute zero signal.
+
+\lead{Positive sign.} Multiply the commuting generators to represent $F$ exactly. Its characters have labels $S$ modulo complement, acting by $\prod_{j\in S}\epsilon_j$. An adjacent quarter-turn conjugates this representation to the swapped one times a character, since both implement the same action. This character is trivial on the pair flip (the square of the turn) and every outside pair flip (a half-angle turn commutes with that flip up to sign, so its square commutes exactly). Its label is therefore constant inside and outside the pair separately. Modulo complement the shift is empty or the pair.
+
+Write $b_j$ for the shift bit on $(j,j+1)$. Translate every label in this block by the same string $c$, where $c_1=0$ and $c_{j+1}=c_j\oplus b_j$. This cancels all shifts and preserves toggles. Adjacent swaps now force every permutation. An orbit with $j=|S|<n/2$ costs at least $\bin nj$ levels. For $n/4\le j<n/2$,
+\[
+      \bin nj\ge(n/j)^j\ge 2^{n/2}
+\]
+by the binomial product and concavity of $x\log_2(1/x)$ between $1/4$ and $1/2$.
+
+For $n=2m$ the middle orbit costs $\bin{2m}m/2\ge2^m$ for $m\ge3$, by induction from $m=3$. For $n=4$ that orbit has size three, but then no other orbit fits. Multiplication by $\epsilon_i$ takes it to the absent singleton orbit, so every $X_i$ vanishes and (5) is impossible for $v>0$.
+
+\boxtext{In every feasible case below $\starD$, the ordinary characters have unique representatives with $|S|<n/4$. Toggling one index cannot connect two such representatives via complementation, since their sizes would have to sum to at least $n-1$.}
+
+\sect{6}{One measurement that reads the extra record}
+
+For each $S$, sum the projections with label $S$ after the separate shifts $c^{(r)}$ in the positive blocks. The shifts may differ because the detectors are block diagonal. The union of occupied layers costs at most $D$ by (4). Some positive block must carry signal since $v>0$. Add the negative sector to one occupied label. Call the resulting projections $P_S$, using zero for absent labels.
+
+The only possible nonzero entries $P_S X_i P_T$ have $T=S\triangle\{i\}$. Indeed each pair flip must act on that entry by both the product of the two label signs and the sign of axis $i$. These agree for all pairs only for the toggle or its complement. Section 5 excludes the complement. The added sector contributes zero.
+
+\lead{Measure the original loads.} Use effects $M_S=P(P_S)$. Put $p_i^s(S)=\tr(\rho_{i,s}P_S)$ in the restricted state notation of Section 4. This is exactly the probability of $M_S$ on the original signed state. Thus $p_i=(p_i^++p_i^-)/2$ is the law on the original midpoint.
+
+For either sign, Hilbert--Schmidt Cauchy--Schwarz applied to $P_S\sqrt{\rho_{i,s}}$ and $X_i P_T\sqrt{\rho_{i,s}}$ bounds the absolute contribution of the ordered pair by $\sqrt{p_i^s(S)p_i^s(T)}$. Summing over both signs and applying Cauchy--Schwarz in two dimensions gives $2\sqrt{p_i(S)p_i(T)}$. Inserting the resolution on both sides of $X_i$ now gives
+\[
+ v\le \tfrac12\tr((\rho_{i,+}-\rho_{i,-})X_i)
+   \le \sum_S\sqrt{p_i(S)p_i(S\triangle\{i\})}.                       \tag{6}
+\]
+This proves (2). For the next bound, discard layers with no neighbors and assign their mass to one fixed remaining vertex. At least one edge exists and this common postprocessing cannot decrease (6).
+
+\lead{A tighter list.} If $k$ is the largest retained size, both layers $k$ and $k-1$ must be present. Therefore
+\[
+                \bin{n+1}k\le D .                                      \tag{7}
+\]
+In particular positive visibility below $\starD$ requires at least $n+1$ levels. This argument is independent of the amount by which $v$ exceeds zero.
+
+\lead{A size-independent noise check.} Suppose the sign averages are identical. Then the common measurement returns a list independent of the uniform axis, so its hit probability is less than $1/4$. Equations (2)--(3) force $v<\sqrt3/2$. Thus even a fixed response error smaller than $1-\sqrt3/2$ requires the full $\starD$ levels if the axis is completely hidden. Section 10 gives the sharp limit.
+
+\sect{7}{Building the matching machines}
+
+\lead{Below the threshold.} On the orthonormal subset basis let $C_i$ toggle $i$ with sign $(-1)^{|\{j\in S:j<i\}|}$ and let $Z_i$ have diagonal $(-1)^{\mathbf1_{i\in S}}$. The $C_i$ are Hermitian involutions. Distinct ones anticommute since only the smaller toggle changes the other's sign. Set $F_i=C_iZ_i$. These skew-adjoint operators square to $-I$, anticommute in distinct indices and anticommute with every $C_j$.
+
+Write $C(x)=\sum_i x_i C_i$ and similarly $F(x)$. For a real unit vector $a$, the product $U=C(a)F(a)$ is a Hermitian unitary. Since $C(a)C(x)+C(x)C(a)=2\langle a,x\rangle I$,
+\[
+ U^* C(x) U = -C(a)C(x)C(a)=C(x-2\langle a,x\rangle a).
+\]
+It preserves each layer. Indeed the size operator $N|S\rangle=|S|\,|S\rangle$ satisfies $[N,C_i]=F_i$ and $[N,F_i]=C_i$, so $[N,U]=F(a)^2+C(a)^2=0$. Factor each letter into reflections by matching successive orthonormal basis vectors. Their products implement $U_g^* B(x)U_g=B(g^\top x)$ on the occupied layers, where $B(x)$ is the compression of $C(x)$. Since $C(x)^2=\|x\|^2 I$, the detector $B(e_1)$ is a contraction.
+
+For input $(i,s)$ put $p_i$ on the diagonal. For each available edge $T=S\cup\{i\}$ with $i\notin S$, use the two-by-two block
+\[
+  \begin{pmatrix}
+       p_i(S) & s\eta_i c_{ST}\sqrt{p_i(S)p_i(T)}\\
+       s\eta_i c_{ST}\sqrt{p_i(S)p_i(T)} & p_i(T)
+  \end{pmatrix},
+ \qquad
+ \eta_i=\frac{v}{A_i(p_i)},\quad c_{ST}=B(e_i)_{ST}.
+\]
+Use zero for all other off-diagonal entries. Positivity follows from $\eta_i\le1$ and the disjoint pairs. The trace is one. The response to $B(e_i)$ is $sv$, and the other coordinate responses vanish because their edges differ. Covariance gives exactly $sv\langle e_1,g_w e_i\rangle$. Sign averaging leaves $\operatorname{diag}p_i$. Measuring these sign averages in the subset basis returns precisely $p_i$. This proves Theorem 1. $\square$
+
+\lead{At the threshold.} On $\lfloor n/2\rfloor$ qubits take anticommuting Hermitian involutions $\Gamma_j$ [5]. Use Pauli $X,Y$ at each position preceded by a string of $Z$'s, with identities after that position. For odd $n$ include the all-$Z$ string. Then $\Gamma(x)=\sum_j x_j\Gamma_j$ has square $\|x\|^2 I$, and plane rotations are implemented by exponentiating $\Gamma_i\Gamma_j$ at half angle with the corresponding orientation. Plane rotations generate $\SO(n)$. Load $(I+sv\Gamma_i)/\starD$ and read $\Gamma_1$. Trace orthogonality gives the required mean, and every average is $I/\starD$.
+
+Thus for any positive visibility the minimum size without a privacy constraint is $\min(n+1,\starD)$. Use layers zero and one, with half the mass on each of $\varnothing,\{i\}$, or use the Clifford construction.
+
+\sect{8}{An exact finite optimization, including noise}
+
+\lead{Theorem 2.} Below $\starD$, for $0<v\le1$ the minima of $L_{\rm acc}$ and $\chi$ coincide. Both equal the following finite optimization. Choose layers $\cL$ with $N(\cL)\le D$. Choose nonnegative $x_j,y_j$ supported on these layers with $x_0=0$, $\sum_j(x_j+y_j)=1$. Set $q_j=x_j+y_j$. Minimize
+\[
+ \boxed{\quad \sum_{j:q_j>0}q_j\,\Dtw(x_j/q_j\,\|\,j/n)
+          \quad\text{subject to}\quad
+          2\sum_{j=0}^{n-1}\sqrt{y_jx_{j+1}}\ge v .\quad}               \tag{8}
+\]
+Here $\Dtw(b\|a)=b\log_2(b/a)+(1-b)\log_2((1-b)/(1-a))$ with the standard endpoint conventions. The minimum of an infeasible problem is $+\infty$. Each fixed choice of layers gives a convex problem. There is no assumption that the layers form an interval.
+
+\lead{Proof.} The measurement from Theorem 1 provides a channel $i\mapsto S$ of information $I(I;S)\le L_{\rm acc}\le\chi$. Every such feasible classical channel, conversely, occurs with commuting sign averages, so both quantities are exactly its Shannon information for that construction.
+
+\lead{Keep only size and membership.} Write $P(i,S)=p_i(S)/n$ for the joint law and $Q$ for the product of its marginals. Group pairs by $j=|S|$ and whether $i\in S$. Call the joint masses $x_j$ for hits and $y_j$ for misses. The corresponding product masses are $q_j j/n$ and $q_j(1-j/n)$. By the log-sum inequality, grouping can only decrease $D(P\|Q)$. The grouped divergence in bits is exactly the objective in (8).
+
+The toggle $(i,S)\mapsto(i,S\triangle\{i\})$ exchanges misses of size $j$ with hits of size $j+1$. The affinity before grouping is the average of (2). Cauchy--Schwarz on each matched pair of classes bounds it above by $2\sum_j\sqrt{y_jx_{j+1}}$, proving feasibility.
+
+\lead{Recover a channel.} Conversely distribute each mass uniformly over the corresponding pairs $(i,S)$. The input marginal is uniform by permutation symmetry, so multiplying each row by $n$ gives a channel. The output is uniform within each size. Thus the joint and product measures are both uniform within every class of positive mass, giving equality in log-sum. The toggle bijects paired classes, so the affinity bound is also attained. All axes have equal affinity by symmetry. Theorem 1 realizes this channel, and compactness gives attainment whenever feasible. $\square$
+
+\boxtext{In the smallest two layers the only constraint beyond normalization and positivity is $2\sqrt{y_0 x_1}\ge v$. At perfect visibility, both equal $1/2$ and the leakage is exactly $(\log_2 n)/2$ bits.}
+
+\sect{9}{Two endpoints from one eigenvalue}
+
+For each affordable $\cL$ let $A$ be its unweighted graph adjacency. Let $\lambda$ be the largest spectral radius among these graphs. We continue to assume $D<\starD$.
+
+\lead{Corollary.} The largest visibility with zero readable information is $\lambda/n$. If $\lambda>0$ then the least information at perfect visibility is
+\[
+                L_{\min}(1)=\log_2(n/\lambda).                          \tag{9}
+\]
+In particular the private visibility is $2^{-L_{\min}(1)}$. If $\lambda=0$, no positive visibility is possible.
+
+\lead{Proof for zero information.} With one common distribution $p$ for all $i$, put $u_S=\sqrt{p(S)}$. The sum of the affinities is $u^\top A u\le\lambda$. A nonnegative unit top eigenvector can be made invariant under permutations by averaging then renormalizing. Its square makes all the affinities equal.
+
+\lead{Proof for exact answers.} Equality in (2) means $p_i(S)=p_i(S\triangle\{i\})$. Choose $I$ uniformly, draw $S$ conditionally, then put $T=S\triangle\{I\}$. The law on directed edges is symmetric and
+\[
+                       H(I\mid S)=H(T\mid S).
+\]
+The latter is at most $\log_2\lambda$. Indeed on a component with top eigenvalue $\mu>0$ and positive eigenvector $u$, compare each transition law with $Q_{ST}=A_{ST}u_T/(\mu u_S)$ by nonnegative relative entropy. Averaging cancels the logs of $u$ because the two marginals coincide. This is the usual maximum entropy walk [6].
+
+Conversely use a permutation-invariant nonnegative top unit vector for an optimal graph. The edge flow $u_S A_{ST}u_T/\lambda$ is symmetric with uniform toggle label by permutation symmetry. It attains the entropy bound, proving (9). $\square$
+
+\lead{Computation.} The uniform normalized vectors on layers reduce the adjacency to a tridiagonal matrix with zero diagonal and neighboring entries
+\[
+                      \sqrt{(j+1)(n-j)}.
+\]
+This counts incidences between consecutive layers. The invariant top vector proves that the reduction is exact [7]. For the endpoints one need only inspect affordable intervals of consecutive layers. Separated intervals give a direct sum, whose radius is the maximum of its component radii.
+
+\sect{10}{The limiting law and the missing level}
+
+\lead{Theorem 3.} Suppose $D_n<2^{\lfloor n/2\rfloor}$ and $n^{-1}\log_2 D_n\to R$ with $0<R\le1/2$. Let $\alpha\in(0,1/2)$ satisfy $h_2(\alpha)=R$, where $h_2$ is binary entropy. For any fixed $v\in[0,1]$, the common minimum of the two information measures tends to
+\[
+     \boxed{\quad L(R,v)=\Dtw\!\left(\max\{\alpha,\beta(v)\}\,\middle\|\,\alpha\right).\quad}  \tag{10}
+\]
+
+\lead{Lower bound.} At $v=0$ the fair coin gives the claim. Otherwise all occupied layers have $j/n\le\alpha+o(1)$, since
+$\bin nj\ge2^{nh_2(j/n)}/(n+1)$. This estimate follows by taking the modal term in a binomial law of parameter $j/n$. The list in Theorem 1 contains the true axis with probability $b\ge\beta(v)$. Under the product of the two marginals its success probability is only $a_n=\EE|S|/n\le\alpha+o(1)$. Relative entropy decreases on retaining just the hit indicator, hence $I(I;S)\ge\Dtw(b\|a_n)$. If $\beta(v)>\alpha$, monotonicity on either side of the minimum proves the required lower limit. Otherwise zero suffices.
+
+\lead{Matching construction.} Let $k_n$ be the largest index with $\sum_{j=0}^{k_n}\bin nj\le D_n$. Then $k_n/n\to\alpha$ by the same estimate and the upper bound $(n+1)2^{nh_2(k/n)}$ for partial sums with $k\le n/2$. Fix an integer $m\ge1$ and $b=\max(\alpha,\beta(v))$. For large $n$, put
+\[
+     y_j=(1-b)/m,\qquad x_{j+1}=b/m
+          \quad (k_n-m\le j<k_n)
+\]
+and set all other entries to zero. The affinity is $2\sqrt{b(1-b)}\ge v$. Every interior layer has hit fraction $b$. As $n\to\infty$ with $m$ fixed, each $j/n\to\alpha$. The $m-1$ interior layers therefore contribute $(1-1/m)\Dtw(b\|\alpha)$ in the limit. The endpoints have total mass $1/m$ and bounded limiting divergences. Letting $m\to\infty$ gives (10). $\square$
+
+\lead{One missing level.} At perfect accuracy $\beta=1/2$ and (10) is $-\log_2(2\sqrt{\alpha(1-\alpha)})$. Putting $D_n=\starD-1$ gives the constant on page one. By (9) the largest visibility at zero information tends to $0.62584897\ldots$ at this subthreshold budget. Adding one level raises the attainable visibility to one. Equivalently, the minimum worst-case probability error with the axis hidden tends to $0.18707551\ldots$ one level below threshold.
+
+\begingroup\setlength{\unitlength}{1pt}\begin{center}
+\begin{picture}(427,144)
+\footnotesize\sffamily\color{slate}
+\put(31,24){\line(1,0){284}}\put(31,24){\line(0,1){100}}
+\put(31,134){\makebox(0,0)[l]{Minimum readable bits at exact response}}
+\put(170,1){\makebox(0,0){Memory rate $\log_2 D\,/\,n$}}
+\put(24,24){\makebox(0,0)[r]{0}}
+\put(24,56){\makebox(0,0)[r]{1}}
+\put(31,56){\color{slate!20}\line(1,0){274}}
+\put(24,88){\makebox(0,0)[r]{2}}
+\put(31,88){\color{slate!20}\line(1,0){274}}
+\put(24,120){\makebox(0,0)[r]{3}}
+\put(31,120){\color{slate!20}\line(1,0){274}}
+\put(31,12){\makebox(0,0){0.0}}
+\put(85.8,12){\makebox(0,0){0.1}}
+\put(140.6,12){\makebox(0,0){0.2}}
+\put(195.39999999999998,12){\makebox(0,0){0.3}}
+\put(250.2,12){\makebox(0,0){0.4}}
+\put(305,12){\makebox(0,0){0.5}}
+\color{pine}\linethickness{1.25pt}
+\qbezier(53.774,116.838)(54.783,115.633)(55.773,114.543)
+\qbezier(55.773,114.543)(56.867,113.338)(57.941,112.249)
+\qbezier(57.941,112.249)(59.127,111.045)(60.290,109.957)
+\qbezier(60.290,109.957)(61.575,108.754)(62.835,107.666)
+\qbezier(62.835,107.666)(64.228,106.463)(65.592,105.376)
+\qbezier(65.592,105.376)(67.100,104.175)(68.576,103.088)
+\qbezier(68.576,103.088)(70.208,101.888)(71.806,100.802)
+\qbezier(71.806,100.802)(73.571,99.603)(75.298,98.519)
+\qbezier(75.298,98.519)(77.207,97.320)(79.074,96.237)
+\qbezier(79.074,96.237)(81.137,95.040)(83.154,93.959)
+\qbezier(83.154,93.959)(85.383,92.763)(87.560,91.683)
+\qbezier(87.560,91.683)(89.966,90.489)(92.315,89.410)
+\qbezier(92.315,89.410)(94.911,88.218)(97.444,87.141)
+\qbezier(97.444,87.141)(100.243,85.951)(102.972,84.876)
+\qbezier(102.972,84.876)(105.988,83.688)(108.928,82.615)
+\qbezier(108.928,82.615)(112.175,81.429)(115.338,80.359)
+\qbezier(115.338,80.359)(118.833,79.176)(122.233,78.108)
+\qbezier(122.233,78.108)(125.991,76.928)(129.643,75.863)
+\qbezier(129.643,75.863)(133.680,74.687)(137.601,73.625)
+\qbezier(137.601,73.625)(141.933,72.452)(146.137,71.395)
+\qbezier(146.137,71.395)(150.782,70.226)(155.285,69.172)
+\qbezier(155.285,69.172)(160.261,68.008)(165.078,66.959)
+\qbezier(165.078,66.959)(170.402,65.799)(175.550,64.755)
+\qbezier(175.550,64.755)(181.239,63.602)(186.733,62.564)
+\qbezier(186.733,62.564)(192.804,61.416)(198.659,60.384)
+\qbezier(198.659,60.384)(205.128,59.244)(211.358,58.219)
+\qbezier(211.358,58.219)(218.241,57.086)(224.857,56.070)
+\qbezier(224.857,56.070)(232.168,54.946)(239.180,53.938)
+\qbezier(239.180,53.938)(246.930,52.824)(254.348,51.826)
+\qbezier(254.348,51.826)(262.545,50.723)(270.372,49.736)
+\qbezier(270.372,49.736)(279.021,48.646)(287.258,47.672)
+\qbezier(287.258,47.672)(296.360,46.595)(305.000,45.636)
+\put(305,45.64){\circle{4}}\put(315,45.64){\makebox(0,0)[l]{$0.6761$ bits}}
+\put(315,58){\makebox(0,0)[l]{One level short}}
+\color{ink}\put(305,24){\circle*{5}}\put(315,24){\makebox(0,0)[l]{Full size, zero bits}}
+\end{picture}\end{center}\endgroup
+
+\sect{11}{What the numbers mean}
+
+\lead{Nine axes.} With 10 through 15 levels the only useful layers are zero and one. The graph is a star, so its spectral radius is three. Exact transmission forces at least $\log_2 3$ bits of readable information. One optimal device returns an empty list half the time and the exact axis otherwise. The corresponding signed states are
+\[
+              \frac{|\varnothing\rangle+s|\{i\}\rangle}{\sqrt2}.
+\]
+They span ten levels. Rotations leave the first coordinate alone and rotate the remaining nine. The terminal test reads the coherence between the first coordinate and the requested direction. At 16 levels a Clifford device gives identical answers with no address record in the sign average.
+
+\lead{The last step before complete hiding.} Each row uses $D=2^{\lfloor n/2\rfloor}-1$. The two right columns optimize different tasks. Values are rounded from (9).
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}rXrr@{}}
+\toprule
+Axes & Optimal layers & Bits at $v=1$ & $v$ at zero bits\\
+\midrule
+9 & 0 through 1 & 1.5850 & 0.3333\\
+16 & 0 through 2 & 1.2382 & 0.4239\\
+23 & 1 through 3 & 1.1528 & 0.4497\\
+32 & 0 through 4 & 1.0365 & 0.4875\\
+64 & 0 through 7 & 1.0035 & 0.4988\\
+100 & 0 through 11 & 0.9238 & 0.5271\\
+256 & 0 through 29 & 0.7946 & 0.5765\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\lead{Why a ball can lose.} At $n=23$, layers zero through three cost $1+23+253+1771=2048$, one level too many. Deleting only the empty set leaves a path on three layers with squared edge weights $44$ and $63$, hence radius $\sqrt{107}$. The largest affordable ball starts at zero and ends at two, giving $\sqrt{23+44}=\sqrt{67}$. Layer four alone costs $8855$, so these two intervals exhaust the maximal choices. Deleting the center saves $\tfrac12\log_2(107/67)=0.33768\ldots$ bits of leakage at perfect visibility.
+
+\lead{One hundred axes.} At any subthreshold budget, (7) bounds the list length by 11 since $\bin{101}{12}>2^{50}-1$. Even with absolute error $0.10$ per binary probability, $v=0.8$ gives a hit probability of at least $0.20$ for each axis. With an independent uniform axis an 11-entry list would hit only $0.11$ of the time.
+
+\lead{Classical memory.} No finite classical device of the stated kind achieves any positive $v$ over all words. Repeat Sections 3--4 starting from a commutative algebra. Its compressed product is still commutative. Its automorphism group is finite, so the connected rotation group acts trivially. A constant mean for one fixed load cannot be within $1-v$ of both $1$ and $-1$. This concerns fixed stochastic transitions without an external record of time or commands.
+
+\sect{12}{What changes over the real numbers?}
+
+Use real density matrices, real Kraus channels and real symmetric effects. Count real Hilbert dimension. Two distinct statements follow.
+
+\lead{Below $\starD$ the entire optimum is unchanged.} A real machine complexifies at the same dimension. On real states any complex POVM can be replaced by its entrywise real part, preserving probabilities and positivity. Entropies are unchanged as well. Conversely the reflection products, edge states and detector in Section 7 are real. Thus the two fields have the same minimum information for all visibilities at sizes below the threshold, including infeasible cases.
+
+\lead{Perfect hiding at exact response.} The minimum real dimension for this joint condition is
+\[
+ D_{\mathbb R}=
+ \begin{cases}
+ \starD & n\bmod 8\in\{0,1,2\},\\
+ 2\starD & n\bmod 8\in\{3,4,5,6,7\}.
+ \end{cases}
+\]
+Here is a direct reduction to the standard real Clifford table [14]. Restrict to the support of the common sign average $\tau$. For every real unit vector $x$, pull the detector back along words with $g_w^\top e_1\to x$. A convergent subsequence of these symmetric contractions, compressed to the support, gives $B_x$ with expectation $s x_i$ on $\rho_{i,s}$. This uses just the signed axes as inputs.
+
+Write $A_i=B_{e_i}$. Saturation at $\pm1$ puts the opposite loads on orthogonal eigenspaces. Together they span the support of $\tau$. Hence $A_i^2=I$ and $(\rho_{i,+}-\rho_{i,-})/2=\tau A_i=A_i\tau$. In the real inner product $\langle C,F\rangle_\tau=\tr(\tau C^\top F)$, the $A_i$ are orthonormal and $\langle A_i,B_x\rangle_\tau=x_i$. Since $\|B_x\|_\tau^2\le1=\sum_i x_i^2$, equality forces $B_x=\sum_i x_i A_i$. Faithfulness and $\tr(\tau(I-B_x^2))=0$ force $B_x^2=I$. Taking $x=(e_i+e_j)/\sqrt2$ proves anticommutation for $i\ne j$.
+
+These are generators of $\mathrm{Cl}_{n,0}$ with positive squares. The least nonzero real module dimensions for residues zero through seven are $1,1,2,4,8,8,16,16$, multiplied by $16$ for each complete period of eight. Conversely average a real inner product over the finite group of signed generator monomials on a smallest module. The generators become orthogonal involutions, hence symmetric. The half-angle rotations and states of Section 7 now work over the reals. $\square$
+
+This argument determines the exact hiding endpoint. It does not compute the noisy real optimum between the two thresholds when they differ.
+
+\sect{13}{How much can finite observations certify?}
+
+\lead{A finite alphabet.} For example, take rotations of cosine $3/5$ and sine $4/5$ in consecutive coordinate planes. Their powers are dense in their respective circles. Otherwise the phase would be a root of unity and $2\cos\theta=6/5$ a rational algebraic integer. The consecutive planes generate $\SO(n)$ since their infinitesimal generators yield every plane by commutators. All ideal word means are rational for this alphabet.
+
+\lead{An exact cutoff.} Fix the memory bound $D$ and a gain $0<v\le1$. Suppose all the means are \emph{equal} to $sv\langle e_1,g_w e_i\rangle$ for all inputs through word length
+\[
+                              D^2-1.                                 \tag{11}
+\]
+Then equality holds forever. On the direct sum of Hermitian matrices and $\R^n$, use transitions $\Phi_b\oplus g_b$, initial vectors $(\rho_{i,s},sv e_i)$ and output functional $(\rho,x)\mapsto\tr(B\rho)-x_1$. The span reachable in at most $t$ letters either grows or is invariant under every letter. It starts with dimension at least $n+1$. The $n$ positive loads project to independent directions in $\R^n$ and a sign average gives a nonzero vector with zero projection. Thus at most $D^2-1$ strict increases are possible. Vanishing on that span proves the claim. For a machine with fewer than $D$ levels the same cutoff suffices. This is the standard finite-dimensional equivalence argument [8]. Equality with the gain table implies (1).
+
+\lead{Strict statistical margins.} There is also a finite obstruction for every fixed size and nonnegative leakage cap strictly below the all-word minimum. Quantum states, channels and binary effects of fixed size form compact sets. Each word inequality is closed. The leakage cap is closed for $\chi$ by continuity and for accessible information as an intersection of closed bounds for individual finite POVMs. If every finite initial segment were feasible, nested compactness would give a device for all words. Hence some finite initial segment fails. The smallest maximum error on that segment under the cap is attained and exceeds the proposed tolerance.
+
+\lead{What this costs.} For algebraic target data and exact hiding, $\tau_1=\cdots=\tau_n$ is a matrix equality. Positivity, trace and Choi constraints and any bounded-length set of word tolerances give real polynomial feasibility. In a strictly infeasible regime, increasing the horizon and using real quantifier elimination eventually certifies failure. No practical bound on this search is claimed.
+
+\boxtext{Approximate agreement up to (11) alone gives no such extrapolation. For the traceless detectors of Section 7, weak depolarization after each letter keeps a fixed prefix close but sends long-word means to zero. Size, internal access and the all-word promise play distinct roles.}
+
+\lead{Finite deadlines.} For this alphabet, with exact hiding, a linear deadline already forces the full dimension for exact answers. With any fixed positive tolerance, dropping the last level is possible for exponentially many letters. Appendix C proves both statements. Appendix D asks how many qubits are forced at that same deadline. The answer depends on how far a pulse can travel along the chain.
+
+\sect{14}{What changed from earlier work}
+
+\lead{The established science.} The representation of directions by anticommuting matrices and the rotation action at $\starD$ are classical Clifford theory [4,5,9]. Related work on hyperbits, direction bits and probabilistic embeddings [9--11] already makes clear why a Euclidean ball can be represented inside quantum theory. The affine-embedding problem constrains mixtures of preparations. Here the loads for different axes are arbitrary and may have different midpoints. How much the midpoints reveal is precisely the quantity being minimized.
+
+The structure of peripheral quantum dynamics, the range theorem for completely positive projections and finite-word linear equivalence are established tools [2,8,12]. Symmetry-constrained automata [13] study a related distinction between observable and physical memory. The present symmetry enters through target word probabilities. No installed operation has to commute with a prescribed representation.
+
+\lead{Which information is hidden?} Prepare-and-measure dimension witnesses [15] ask how much Hilbert space a response table requires. In parity-oblivious random access coding [1], parity information about a string is hidden while individual bits are retrieved. Here one sign is loaded on one of $n$ axes. The axis itself is the record whose readability we minimize. Only the terminal detector is specified. The measurement revealing the axis is derived from the machine.
+
+\lead{Contribution.} Theorem 1 converts a uniform bound on word probabilities into one measurement of the stored axis and constructs a matching reversible machine. The allowed layers follow from a dimension budget. This differs from imposing a query limit or fixing a Hamming ball in advance. Theorems 2 and 3 give the finite optimization and the limiting discontinuity for the uniform axis and fair sign. The proof of Section 12 also shows how perfect hiding forces anticommuting observables on the occupied support without assuming a ball of inputs.
+
+\lead{A finite-horizon benchmark.} For the alphabet in Section 13, suppose each letter channel is a mixture of an arbitrary channel with weight $1-p$ and an input-independent replacement with weight $p$. Trace distance between opposite loads shrinks by a factor at most $1-p$ at each step. Repeating the rotation in plane $(2,3)$ keeps the ideal responses on axis one at opposite extremes. At length $T$ the two actual output probabilities therefore differ by at most $(1-p)^T$, forcing worst-case probability error at least $(1-(1-p)^T)/2$. At $\starD$, inserting a maximally mixed reset after each ideal Clifford rotation with probability $p$ attains this bound through $T$ and hides the axis. Appendices C and D allow arbitrary letter channels.
+
+\boxtext{\textbf{Limits.} This result assumes complex quantum memory, a fixed alphabet and no access to uncounted history. It does not derive quantum mechanics, establish the true stationary rank from a return table, or measure heat. The fact that a POVM exists does not give a user access to internal levels or a cheap way to learn the POVM from output data.}
+
+\sect{A}{References}
+\begingroup\fontsize{10.0}{12.0}\selectfont\setlength{\parskip}{4pt}
+\newcommand{\entry}[2]{\par\hangindent=25pt\hangafter=1\makebox[25pt][l]{\textcolor{pine}{\textbf{[#1]}}}#2\par}
+\entry{1}{A. Chailloux, I. Kerenidis, S. Kundu and J. Sikora. \emph{Optimal bounds for parity-oblivious random access codes}. \arx{1404.5153}.}
+\entry{2}{M.-D. Choi and E. G. Effros. \href{https://doi.org/10.1016/0022-1236(77)90052-0}{\emph{Injectivity and operator spaces}}. J. Funct. Anal. 24 (1977). See also W. Arveson, \emph{Asymptotic stability I. Completely positive maps}. \arx{math/0304488}.}
+\entry{3}{A. Nayak. \emph{Optimal lower bounds for quantum automata and random access codes}. \arx{quant-ph/9904093}.}
+\entry{4}{X. Dai. \href{https://web.math.ucsb.edu/~dai/book.pdf}{\emph{Lectures on Dirac Operators and Index Theory}}, Chapter 1. Clifford algebra and the spin group.}
+\entry{5}{S. Wehner and A. Winter. \emph{Higher entropic uncertainty relations for anti-commuting observables}. See the Clifford representation and appendix on rotations. \arx{0710.1185}.}
+\entry{6}{W. Parry. \emph{Intrinsic Markov chains}. Trans. Amer. Math. Soc. 112 (1964), 55--66. The short relative entropy proof needed here is in Section 9.}
+\entry{7}{A. Avni and A. Samorodnitsky. \emph{Eigenvalues and eigenfunctions of a Hamming ball}. \arx{2411.14597}. B. Bollobás, J. Lee and S. Letzter. \emph{Eigenvalues of subgraphs of the cube}. \arx{1605.06360}.}
+\entry{8}{S. Kiefer et al. \emph{On the complexity of equivalence and minimisation for Q-weighted automata}. Proposition 3.1 and references there. \arx{1302.2818}.}
+\entry{9}{H. Barnum, M. A. Graydon and A. Wilce. \emph{Composites and categories of Euclidean Jordan algebras}. Standard embeddings and Appendix C. \arx{1606.09331}.}
+\entry{10}{M. P. Müller and A. J. P. Garner. \emph{Testing quantum theory by generalizing noncontextuality}. Sections V.A--B. \arx{2112.09719}.}
+\entry{11}{M. Pawłowski and A. Winter. \emph{Hyperbits. The information quasiparticles}. \arx{1106.2409}. See also the \href{https://doi.org/10.1103/PhysRevA.109.049901}{erratum}, Phys. Rev. A 109, 049901 (2024). M. P. Müller and L. Masanes. \emph{Three-dimensionality of space and the quantum bit}. \arx{1206.0630}.}
+\entry{12}{M. M. Wolf and D. Pérez-García. \emph{The inverse eigenvalue problem for quantum channels}. Theorem 8 on the cycles of one channel. \arx{1005.4545}.}
+\entry{13}{Z. Chen. \emph{Behavioral memory under symmetry in one-way quantum automata}. Preprint on symmetry-constrained automata. \arx{2609.01451}.}
+\entry{14}{J. Gallier. \href{https://www.cis.upenn.edu/~jean/clifford.pdf}{\emph{Clifford algebras, Clifford groups, and a generalization of the quaternions. The Pin and Spin Groups}}, Section 1.6, row $\mathrm{Cl}_{n,0}$.}
+\entry{15}{R. Gallego, N. Brunner, C. Hadley and A. Acín. \emph{Device-independent tests of classical and quantum dimensions}. \arx{1010.5064}.}
+\entry{16}{Ä. Baumeler and A. Broadbent. \emph{Quantum private information retrieval has linear communication complexity}. \arx{1304.5490}.}
+\entry{17}{J. Bourgain and A. Gamburd. \emph{A spectral gap theorem in $SU(d)$}. \href{https://doi.org/10.4171/JEMS/337}{J. Eur. Math. Soc. 14 (2012), no. 5}. \arx{1108.6264}.}
+\entry{18}{G. Brassard, P. Høyer, M. Mosca and A. Tapp. \emph{Quantum amplitude amplification and estimation}. \arx{quant-ph/0005055}.}
+\entry{19}{A. Bouland and T. Giurgică-Tiron. \emph{Efficient universal quantum compilation: An inverse-free Solovay--Kitaev algorithm}. \arx{2112.02040}.}
+\endgroup
+
+\sect{B}{Evidence and reproducibility}
+
+\lead{Scope of the checks.} AI systems contributed to the research, drafting, formalization and internal review under John Tripodo's direction. Independent AI reviews included the finite-horizon argument, the seven spectral rows and a blind reading of the paper. No human proof verification is claimed.
+
+\lead{Supporting files.} The \href{https://github.com/jjtripodo-lgtm/rotating-bit-lean}{Lean companion} includes the sources, theorem map, replay instructions and numerical checks. The table below describes the original 15 results in \texttt{RotationSteps.lean}. See Appendix E for the remaining formal results.
+
+\begingroup\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}X@{}}
+\toprule
+Step & Declarations and scope\\
+\midrule
+List bound &
+\texttt{matchedSign}, \texttt{toggleInequality}, \texttt{hitInterval}, \texttt{listBiasFromBlocks}. Given finite square-root weights and the block estimates, Cauchy--Schwarz gives the full interval of hit probabilities.\\
+\addlinespace
+Consequences &
+\texttt{perfectList}, \texttt{noisyList}, \texttt{gapFromPrivateList}. The fair hit, the one-fifth guarantee at visibility $4/5$, and the coarse bound for a list independent of the input.\\
+\addlinespace
+Layers &
+\texttt{layerBudget}, \texttt{layerNoWrap}, \texttt{nineAxes}. Pascal's identity, the complement exclusion and small numerical budgets.\\
+\addlinespace
+Construction &
+\texttt{edgeDeterminant}, \texttt{attainVisibility}, \texttt{perfectEdgeBalance}. The two-by-two determinant, coherent scaling, and equality of paired weights at perfect visibility.\\
+\addlinespace
+Limits &
+\texttt{privateAverage}, \texttt{shellBias}. Summed visibility and the quadratic identity at the chosen shell bias.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\lead{Independent computations.} The accompanying \texttt{check.py} brackets the seven optimized spectral radii to width $10^{-20}$ using integer minors over 613 affordable intervals. At $n=256$, strict spectral monotonicity under extension of a connected path resolves near ties with proper subintervals. We use decimal arithmetic for logarithms and limits. Numerical controls compare 332 detector means with explicit exterior powers and test 380 ordered Clifford pairs. Some controls deliberately exercise the construction at sizes beyond the lower bound's regime.
+
+\boxtext{Appendix E identifies the checked steps and the mathematical inputs still supplied in writing. These calculations are internal checks. No experimental data or external review is reported.}
+
+\sect{C}{How long must the memory stay ready?}
+For the adjacent rotations of Section 13, count only positive letters, each acting by $(a,b)\mapsto (3a-4b,4a+3b)/5$. Require that $\tau_i=\tau$ for every axis. Let $D_T(e)$ be the smallest complex dimension giving absolute probability error at most $e$ for every load and every word through $T$. This permits mean error $2e$.
+
+\lead{Theorem 4.} At the empty word, $D_0(0)=2$. For $T\ge1$,
+\[
+  D_T(0)=2^{\lfloor\min(n,T+1)/2\rfloor}.
+\]
+In contrast, $d-r$ levels, where $d=\starD$ and $0<r<d$, suffice for probability error $2(T+1)r/d$.
+
+\lead{Exact answers.} Set $m=\min(n,T+1)$. A backward detector row cannot travel beyond site $m$. Deleting all edges with right endpoint above $m$ changes nothing through $T$, since reaching $m+1$ takes at least $m$ letters. Use the Clifford machine on $m$ sites and maximally mixed loads outside. Explicitly take traceless Hermitian anticommuting reflections $\Gamma_i$ on $2^{\lfloor m/2\rfloor}$ levels, loads $(I+s\Gamma_i)/D$, detector $\Gamma_1$, and half-angle conjugations implementing the rotations. The standard Pauli tensor construction supplies the reflections for $m\ge2$. At $T=0$ opposite means on axis one require two levels. Store its sign in a classical bit and use a fair bit for every other axis.
+
+For the converse use only the first $m$ sites and $m-1$ letters of time. Put $S=\operatorname{supp}\tau$ and write $(\rho_{i,+}-\rho_{i,-})/2=\sqrt\tau A_i\sqrt\tau$ there. Positivity gives Hermitian contractions. Extend support operators by zero in ambient products. Write $A(x)=\sum_i x_i A_i$ and $B_w$ for the detector pulled back through the word. Define the real Gram matrix $G_{ij}=\Re\operatorname{tr}(\tau A_i A_j)$ on these sites. For the reachable detector row $x=g_w^\top e_1$, we have
+
+\[
+1=\operatorname{tr}(B_w\sqrt\tau A(x)\sqrt\tau)
+\le \|B_w\sqrt\tau\|_2\|\sqrt\tau A(x)\|_2
+\le \sqrt{x^\top Gx}.
+\]
+
+At equality the two Hilbert--Schmidt vectors coincide, so $B_w\sqrt\tau=\sqrt\tau A(x)$. Taking adjoints gives $\sqrt\tau B_w=A(x)\sqrt\tau$. Also $(I-B_w^2)^{1/2}\sqrt\tau$ has squared norm zero. Thus $A(x)^2\sqrt\tau=\sqrt\tau B_w^2=\sqrt\tau$, giving $A(x)^2=I$ on $S$. Testing against each signed difference gives $Gx=x$.
+
+Start at $e_1$ where equality holds. If $G$ fixes the first $j-1$ coordinates, the shortest sweep reaching $j$ has nonzero last entry and $x^\top Gx\le1$ since $G_{jj}\le1$. Equality fixes that row and therefore $e_j$. Induction gives $G=I$, all $A_i$ are reflections and every tested row saturates.
+
+The first $m-1$ reflections anticommute. Induct on the last site $2\le j\le m-1$. Use the shortest sweep to $j$ and the sweeps doubling any one edge, each costing at most $j$. Squaring $A(x)$, cancelling known terms and dividing by $x_j\ne0$ gives
+$\sum_{i<j} x_i\{A_i,A_j\}=0$.
+The differences from baseline on coordinates $1,\ldots,j-1$ are triangular with nonzero diagonal, since doubling edge $i$ changes its cosine from $3/5$ to $-7/25$ and leaves earlier entries unchanged. This proves the assertion.
+
+For odd $m$, Section 5 applied to the first $m-1$ reflections gives the required dimension. For even $m$, put $q=2^{(m-2)/2}$ and assume $D<2q$. The first $m-2$ reflections cost at least $q$ dimensions on $S$. Every operator on $S$ commuting with them is scalar. Otherwise subtract an eigenvalue times the identity and apply the same bound on its nonzero kernel and image, giving $\dim S\ge2q$.
+
+Write $P=\sqrt\tau$ as a surjection onto $S$. For the last edge, with rotation $g$ and Kraus operators $K$, set $L_K=KP|_S$. If $w$ is a suffix of length at most $m-2$ on the first $m-1$ sites, let $C=A(g^\top x)$, so the pullback $B_{+}=\sum_K K^*B_wK$ satisfies $B_{+}P=PC$. For $u\in S$,
+\[
+ \sum_K\|B_w L_K u-L_K C u\|^2
+ \le \|Pu\|^2-2\|B_{+}Pu\|^2+\|B_{+}Pu\|^2=0.
+\]
+Here $B_{+}^2P=P$ by saturation and $\sum_K\|L_KCu\|^2=\|PCu\|^2=\|B_{+}Pu\|^2$. Shortest suffix rows span the first $m-1$ coordinates by triangularity. Taking the same linear combinations in $PB_w=A(x)P$ and $B_wL_K=L_KC$ produces $F_i$ with $PF_i=A_iP$ and $F_iL_K=L_K A(g^\top e_i)$.
+
+Choose $L_K\ne0$ by trace preservation. The first $m-2$ operators $F_i$ inherit the Clifford relations on its image. This costs at least $q$ dimensions, so the image cannot lie in $\ker P$. Thus $PL_K\ne0$. It commutes with the first $m-2$ reflections and is scalar. Cancelling that scalar in the last relation gives
+\[
+ A_{m-1}=\tfrac35 A_{m-1}-\tfrac45 A_m
+ \quad\Longrightarrow\quad A_{m-1}=-2A_m .
+\]
+Taking norms gives $1=2$. This proves the exact formula. For $n=3$ full size is already necessary at $T=0$. For $n\ge4$ it first becomes necessary at $2\lfloor n/2\rfloor-1$.
+
+\lead{A long simulation with one level missing.} Use the full Clifford machine or the exact deadline construction above, with $d$ its dimension. Let $P$ keep $d-r$ levels and $Q=I-P$, with $0<r<d$. Compress by the channel
+$E(X)=PXP+\operatorname{tr}(QX)\sigma$, where $\sigma$ is any fixed density matrix on the kept space. A single retained basis state suffices.
+Compress the loads, apply each ideal unitary followed by compression, and restrict the detector. These are channels on the kept space by composing inclusion, unitary evolution and $E$. Hiding is exact. Every ideal state satisfies $\rho\le 2I/d$ by unitary conjugation. For $0\le M\le I$ put
+\[
+ H=MQM+Q(I-M)Q,\qquad H-(M-PMP)=(I-M)Q(I-M).
+\]
+Thus $H\ge0$, $H\ge M-PMP$ and $\operatorname{tr}H\le r$ since $M^2\le M$. As $E(\rho)\ge P\rho P$,
+\[
+ \operatorname{tr}M(\rho-E(\rho))\le\operatorname{tr}H\rho\le 2r/d .
+\]
+Apply this also to $I-M$. Pulling effects back through subsequent channels and summing over the load and at most $T$ commands gives error $2(T+1)r/d$. For $r=1$ this permits exponentially long simulations at fixed positive tolerance with zero leakage.
+
+\lead{Open question.} At fixed positive error below the all-word privacy threshold, how long does it take to force the last level? Compactness gives finiteness. The next result concerns a fixed positive fraction of the qubits, a different threshold.
+
+\sect{D}{The cost of sending a pulse}
+\begingroup\linespread{0.98}\selectfont\setlength{\parskip}{4pt}
+Use only the original positive adjacent rotations of cosine $3/5$ and sine $4/5$. For integer $T\ge0$ define
+
+\[
+ R(T)=\max\{k\ge1:\ \exists |w|\le T
+ \text{ on exactly } k \text{ sites with } |(g_w)_{k1}|\ge1/2\}.
+\]
+
+Unused sites outside the chain are forbidden. Site one qualifies by the empty word. This finite function of $T$ uses no quantum optimization, auxiliary controls, tolerances depending on size, or inverse gates. Check $k\le T+1$ by integer arithmetic. For example one step on coordinates with numerators $(a,b)$ replaces them by $(3a-4b,4a+3b)$ and scales the other numerators and denominator by five.
+
+\lead{Theorem 5.} For fixed $0<e<1/2$, $n\ge3$ and every $T$,
+\[
+ \boxed{\quad\log_2 D_T(e)=\Theta_e(\min\{n,R(T)\}).\quad}
+\]
+
+The constants depend only on the error. Both sides use \emph{the same deadline}. A radius defined with any other fixed amplitude in $(0,1)$ has the same order. In particular a detectable effect of deleting distant sites forces reliable access to linearly many nearer axes, even when the effect appears only on a round trip.
+
+\lead{Corollary.} Put $P(n)=\min\{T:R(T)\ge n\}$ and $H(n)$ equal to the minimum positive word length for half-amplitude transfer on exactly $n$ sites. For any fixed $0<\alpha<(1-h_2(e))/2$, the first time with $\log_2 D_T(e)\ge\alpha n$ is
+
+\[
+ \Theta_{e,\alpha}(H(n))=\Theta_{e,\alpha}(P(n))\qquad(n\to\infty).
+\]
+
+\lead{Orientation and signs.} The action on detector rows uses transposes in reverse order. Conjugation by the alternating diagonal $Z=\operatorname{diag}(1,-1,\ldots)$ changes each rotation into its inverse. Thus forward pulses and backward detector pulses have identical attainable absolute coordinate values with reversed order, without a charged conjugation. Known signs can always be corrected in decoding.
+
+\lead{Reading many signs.} Suppose prefixes indexed by $M$ independent uniform bits and bit-specific suffixes cost at most $T$ together. For bit $i$ suppose one specified input axis gives ideal signed response, after a known sign correction, at least $1-\delta$ when multiplied by the input sign and the desired bit in sign notation. Then for $p=e+\delta/2<1/2$,
+
+\[
+2\log_2 D\ \ge\ \log_2 D+S(\tau)\ \ge\ M[1-h_2(p)].
+\]
+
+Apply the prefix channel to one half of a canonical purification of $\tau$. On the untouched reference the POVM with effects $(\tau^{-1/2}\rho_{i,s}\tau^{-1/2}/2)^\top$ on the support steers the desired fair ensemble, with the prefix already applied. Here the load index denotes the axis assigned to the bit. Apply the suffix and multiply the detector sign by the steered sign and correction. This decodes with error at most $p$. Independence, the entropy chain rule, data processing and binary Fano give the sum of the individual information lower bounds. The joint entropy is at most $\log_2 D+S(\tau)$ by subadditivity. This is the random access code argument of \href{https://arxiv.org/abs/quant-ph/9904093}{Nayak} [3], closely related to \href{https://arxiv.org/abs/1304.5490}{private information retrieval} [16]. The reference is used in the proof only.
+
+\lead{Positive compilation.} Theorem 5 needs only a cost of $O(1/\eta)$ to approximate a three-site rotation to operator error $\eta$ by positive letters. Indeed the two adjacent rotations lift to generators of a dense subgroup of $SU(2)$. Each projects to an irrational circle rotation and the two circle Lie algebras generate. The closure upstairs has full dimension and the ambient group is connected. The inverse-free Solovay--Kitaev theorem [19] gives even polylogarithmic cost. Under conjugation on traceless Hermitian matrices, errors increase by at most a factor of two by the triangle inequality.
+
+For the separate $O(n\log n)$ transfer estimate we record the stronger logarithmic cost. The lifts are algebraic, so [17] gives a spectral gap for the symmetric walk. For the positive average $P=(I+U+V)/3$, the form of $I-P^*P$ dominates $((I-U)^*(I-U)+(I-V)^*(I-V))/9$ by the three-vector variance identity. Thus $P$ contracts mean-zero functions by a fixed factor below one. Apply its powers between indicators of equal balls of radius proportional to $\eta$ at identity and target. Haar mass is of order $\eta^3$, so the main term (mass squared) exceeds the error (mass times the contraction power) after $O(\log(2/\eta))$ steps. Positive overlap gives the approximation by bi-invariance, dropping idle steps.
+
+Any determinant-one diagonal sign pattern on $k\ge3$ sites costs $O_\eta(k)$ with operator error $\eta$. Express the signs as adjacent pair flips by taking cumulative parities. Color the implementing triples by start index modulo three, treating the final edge separately to avoid a duplicated triple. In each of at most four layers the error is the maximum over disjoint triples. Compile each to $\eta/4$. This bound in operator norm has no factor of $\log k$.
+
+\lead{Boosting a pulse.} Suppose a positive word $U$ of length $L$ on $s\ge3$ sites sends amplitude of absolute value at least $a>0$ to site $s$. For any fixed $\eta>0$ we can send it from 1 to $s+2$ with absolute amplitude at least $1-\eta$ for cost $O_{a,\eta}(L+s)$ on exactly $s+2$ sites.
+
+To see this, extend by two idle sites $y=s+1$ and $z=s+2$. Choose a fixed integer $r\ge1$ with $\sin\theta\le a$, $\theta=\pi/(4r+2)$. Append an ideal rotation in $(s,y)$ so the new word $V$ sends $e_1$ to $\psi$ having component $\sin\theta$ at $y$. On the space excluding $z$, reflect the sign of $y$ and then apply $V(I-2e_1e_1^\top)V^\top$. Up to a global sign this pair sends angle $u$ to $u+2\theta$ in the plane spanned by $e_y$ and the normalized perpendicular component of $\psi$, measuring angle from the latter. After $r$ pairs the pulse lies entirely at $y$. Use an additional sign flip on $z$ for each reflection to make its determinant positive. Finish by moving $y$ to $z$.
+
+This is the two-dimensional amplitude amplification identity, cf. \href{https://arxiv.org/abs/quant-ph/0005055}{Brassard, Høyer, Mosca and Tapp} [18]. Here the important implementation step is that $U^\top$ equals the reversed positive word conjugated by the alternating diagonal on the first $s$ sites. Adjust its determinant on $z$. All these ideal diagonals and the finitely many end rotations cost $O_{a,\eta}(s)$ by the sign construction above, dividing the tolerance among the bounded number of operations. Telescoping operator norm errors proves the claim. There is no approximation of the individual letters of $U$.
+
+\lead{Turning a discrepancy into a pulse.} For $1\le m\le n$, call $m$ witnessed if either $m\le R(T)$ or deleting all gates with right endpoint above $m$ changes some backward row coordinate by more than $2e$ through $T$. Compare the full and deleted rows as column trajectories $a(t),b(t)$ starting at $e_1$, with common sign conjugation so the active gates are positive. In the first case instead take two copies of a pulse witnessing $R(T)$, even if that chain is longer than $n$. Only a window strictly inside the first $m$ sites will be used.
+
+Set $c=(a+b)/2$. For any $1\le p<q<m$ keep the actual middle amplitudes $c_{p+1},\ldots,c_q$, a left reservoir containing squared norm $\ell=\|c_{\le p}\|^2$, and a right reservoir containing squared norm
+
+\[
+ r=1-\|c_{\le q}\|^2
+   =\|c_{>q}\|^2+\tfrac14\|a-b\|^2 .
+\]
+
+Initially all energy is on the left. At the end $r\ge e^2$ in either case. This holds even if the discrepant coordinate itself was on the left.
+
+Use two sites per reservoir, with amplitude concentrated in one specified site at the end of every ideal step. Keep interior gates exactly. Skip exterior gates, which preserve the tracked data since the left exterior evolves in common and the right is represented by the complementary energy. At a hit of cut $p$, the new first middle coordinate and left reservoir together have the old combined energy by common orthogonal evolution. At a hit of $q$ the corresponding assertion holds on the right by subtraction from one. Thus a three-site special orthogonal operation realizes each boundary update, by transitivity on equal-radius spheres, also valid at zero. The controls are chosen for the known input pulse, never for an unknown quantum load. Concentrate the right energy at the last site. If there are $h$ boundary hits, compile each to error $e/(2(h+1))$. The resulting positive word on $q-p+4$ sites has last amplitude at least $e/2$ and length at most
+
+\[
+ I+O_e((h+1)^2),
+\]
+
+where $I$ counts the strict interior gates. Pulse boosting now gives near-unit transmission on exactly $q-p+6$ sites. The construction uses two independent reservoirs. Tracking the full and deleted rows separately and summing per-hit errors would lose a growing factor.
+
+\lead{Keeping the same deadline.} Choose $0<\delta<1-2e$, so $1-\delta/2>1/2$. Let $J$ be the largest $j\le n$ for which \emph{each} $k\le j$ admits transfer on exactly $k$ sites to the last site of absolute amplitude at least $1-\delta/2$ in time $T/2$, and the sign compiler above for arbitrary even signs on $j$ sites costs at most $T/2$ at tolerance $\delta/2$. At $j=1$ the sign pattern is trivial. For $j=2$ use the third available site for the sign compiler, acting ideally as identity there. Thus $1\le J\le R(T)$. Individual readout words need never be executed together.
+
+\lead{Window lemma.} Every witnessed $m$ satisfies $m\le C_e J$.
+
+Locality gives $m-1\le T$. Choose a positive integer $C$ covering the following costs at the fixed tolerances. Direct transfer for each length through $b$ costs at most $Cb^2$ by approximating successive adjacent quarter turns to error $\delta/(2b)$. For length two use a bounded power by irrationality. Sign writing costs at most $Cb$. A window of width $d$ in a block of $b$ cuts with $I$ total hits and $h$ endpoint hits gives length $d+6$ at cost at most $C(I+(h+1)^2+b+6)$ by the reservoir and boosting constructions. Include the bounded cost for lengths through six in $C$.
+
+Fix $B\ge40C$. For $m\ge12B$ take $B$ consecutive disjoint blocks of $b=\lfloor(m-1)/B\rfloor$ cuts. Then $b\ge6$, $Bb\le T$ and $m\le2Bb$. Sign writing fits in $T/2$. If $2Cb^2\le T$, direct transfer suffices. Otherwise choose a block with $BI\le T$. For each $1\le d\le b/2$, the $b-d$ pairs of cuts at distance $d$ count every hit at most twice, so one pair has $B(b-d)h\le2T$. Hence
+\[
+ h\le 4T/(Bb)<8Cb/B<b.
+\]
+Consequently $(h+1)^2\le b(h+1)\le 4T/B+b$, and $I+(h+1)^2+b+6\le8T/B$. Every window transfer fits in $T/2$, as do the bounded lengths. Thus $J\ge\lfloor b/2\rfloor$ in either case. We get $m\le12BJ$ including the small cases since $J\ge1$.
+
+\lead{Proof of Theorem 5.} For $m=\min(n,R(T))$ the lemma gives $m\le C_e J$. Write any $J-1$ signs independently with one parity check and use the corresponding endpoint readouts. The ideal mean loss is at most $\delta$ by telescoping. The sign decoding bound gives $J\le K_e\log_2 D_T(e)$, absorbing the additive one by $D_T(e)\ge2$ from the opposite empty-word responses. Conversely take $m=\lfloor C_e R(T)\rfloor+1$ if it is below $n$. This $m$ cannot be witnessed. Simulate the deleted row by the Clifford device on $m$ sites with maximally mixed loads elsewhere, as in Appendix C. Its error is within tolerance. If $m\ge n$ use the full Clifford device. This proves both bounds. Replacing the half-amplitude cutoff by any fixed $a\in(0,1)$ requires using $\min(e,a)$ for the reservoir amplitude and choosing $1-\delta/2\ge a$. Comparing the resulting laws for arbitrarily large $n$ gives order equivalence of the radii.
+
+\lead{Proof of the corollary.} A useful consequence of the window lemma is that if $R(T)\ge c n$ for fixed $0<c\le1$, all chain lengths through $\lfloor c n/C_e\rfloor$ admit half-amplitude transport in time $T$ (decrease $\delta$ if needed). In fact this argument for pulse witnesses can target any fixed accuracy. To avoid a circular dependence between the desired accuracy and the number of concatenations, first fix the half-amplitude length fraction. Then separately upgrade each required length $k\ge5$ by using the half-amplitude word on $k-2$ sites and the boosting argument. This costs $O_{e,c,\eta}(T+n)$ for any chosen fixed $\eta$. Cover a path of length at most $n-1$ by a bounded number of such consecutive segments sharing endpoints. Lengths below five use density. A signed endpoint error of amplitude $\eta$ gives Euclidean error at most $\sqrt{2\eta}$, and the vector errors add under concatenation. Choose $\eta$ after fixing the segment count. Since $T\ge cn-1$, every length through $n$ now admits any fixed accuracy in $O_{e,c,\eta}(T)$, with no sites outside its own path.
+
+Taking $T=P(n)$ proves $H(n)=O(P(n))$ and the reverse is immediate. At this time scale all $n-1$ free signs can be written and read at any fixed tolerance by allowing another constant factor. Continuity of binary entropy gives the desired rate $\alpha$ for sufficiently large $n$. Conversely if that rate is forced at $T$, Theorem 5 gives $R(T)\ge c n$ for some fixed positive $c$ and the concatenation argument gives $H(n)=O_{e,\alpha}(T)$. This proves the matching horizon law.
+
+\lead{What remains open.} The radius is defined by a finite classical optimization. The theorem identifies the memory cost up to constants without determining an elementary asymptotic equivalent for the radius. The compilation argument gives an upper bound of order $n\log n$ on the time to transmit a pulse. We have not determined the sharp asymptotic growth of the half-amplitude transfer time $H(n)$. Perfect transfer to another site is impossible. After clearing the denominator $5^T$, the first numerator stays odd.
+
+\endgroup
+\sect{E}{What the formal proofs establish}
+\small\lead{How to read the companion.} The package checks 819 declarations with Lean 4.36.0 and pinned Mathlib. Words use detector pullback order.
+
+\lead{Theorem 1.} The converse is proved in \texttt{theoremOneConverse}. From the list laws it constructs the signed states, detector and unitary letters for arbitrary orthogonal commands. It proves the dimension, positivity, normalization, diagonal midpoint and every word response. The reflection proof in Section 7 works even for disconnected sets of layers.
+
+The lower bound in \texttt{concreteMeasurement} starts with a dense word map into $\SO(n)$, Kraus generators and the response tests. It derives one POVM satisfying (6). Products of reflections give compactness, connectedness and the stabilizer calculation.
+
+Theorems \texttt{concreteFrame} and \texttt{concreteShell} give the frame and feasible law. The word identities \texttt{sameResponse} and \texttt{liftConj} match the two conventions on one alphabet.
+
+\lead{Theorems 2 and 3.} Theorem \texttt{theoremTwo} proves equality of both minima with (8) for feasible budgets and emptiness of all three feasible sets otherwise. The same Kraus devices and finite measurements are used throughout. Theorem \texttt{actualLimit} gives convergence in bits. Theorem \texttt{missingJump} proves strict positivity one level below threshold. The root is unique by \texttt{entropyRoot}. Finite costs use nats, divided by $\log 2$ for bits. At the threshold, \texttt{thresholdZero} proves both minima vanish at full visibility for every alphabet by paired reflections. Relaxing the tolerance preserves zero leakage. The decimal value is numerical. Theorem \texttt{hardwareSpectral} constructs the graph optimum and proves the private visibility and full visibility formulas on the same devices. Section 13's linear cutoff is checked separately.
+
+\lead{Theorem 4.} The exact minimum is proved in \texttt{theoremFourExact} for every $n\ge3$ and $T\ge0$. The definition \texttt{Fits} quantifies over finite Kraus devices with a common midpoint. The proof constructs the Clifford machine and derives the lower bound from the responses, including the even case and singular midpoints. For approximation, \texttt{trajectoryCap} gives the ideal state cap and \texttt{resetRun} propagates the effect bound under the reset dynamics. The theorem \texttt{reducedFits} constructs the smaller device and proves the error bound. In \texttt{deadlineCompression} one can even take $d=D_T(0)$.
+
+\lead{Theorem 5.} Theorem \texttt{Steering.theoremFive} proves both inequalities at the same deadline. Its proof uses the actual positive alphabet. It extracts a path from each witness, constructs the signs and amplifies the pulse. The local compiler steers between any two vectors of equal length on three sites.
+
+\lead{An elementary compiler.} Here is the idea behind \texttt{refinement}. Start with positive words covering each coordinate circle to error $r$ in length $N$. Approximate a small turn by $A$ and its inverse by $W$. Let $P,Q$ approximate half turns about perpendicular coordinate axes. Put $X=AWP$, $Y=Q$. The leading error of $(XY)^2$ is skew and commutes with the limiting half turn of $XY$. Conjugating by $Y$ reverses this error. Thus $XYXYYXYX=I+o(r)$. Removing the initial $A$ gives a positive approximate inverse. Three commutators of turns of order $\sqrt r$ now correct any first-order skew error. Compactness gives uniform error $r/128$ in length at most $128N$ for all sufficiently small $r$. Iteration gives the required linear cost in inverse accuracy.
+
+\boxtext{All five main statements have Lean proofs in the stated finite models. The sharper entropy corollary and the real classification retain written proofs.}
+\end{document}
