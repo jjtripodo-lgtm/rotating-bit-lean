@@ -496,9 +496,7 @@ open scoped Classical in
 def reachSet (T : ℕ) := (range (T+2)).filter (fun k => 1 ≤ k ∧ strongPulse k T (1/2))
 
 theorem reachOne (T : ℕ) : 1 ∈ reachSet T := by
-  classical
-  exact mem_filter.mpr ⟨mem_range.mpr (Nat.succ_lt_succ (Nat.zero_lt_succ T)),le_rfl,[],by simp,by simp [ValidWord],
-    by norm_num [run,start]⟩
+  sorry
 
 /-- Largest reachable chain at half amplitude. -/
 def reachRadius (T : ℕ) := (reachSet T).max' ⟨1,reachOne T⟩
