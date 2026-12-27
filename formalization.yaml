@@ -1,0 +1,103 @@
+version: v0.4
+project:
+  name: What memory reveals about a rotating bit
+  description: A finite quantum memory receives a uniformly random axis and a fair sign. After any
+    word in a dense rotation alphabet, a single binary detector must reproduce the signed projection
+    onto a reference axis. How much information about the axis must the memory reveal? We reduce
+    arbitrary finite Kraus devices to one measurement on the original memory and give matching unitary
+    constructions. Below the Clifford threshold, the minimum accessible information and the minimum
+    Holevo information coincide with a finite optimization over subset sizes. One level below the
+    threshold, the exact-response minimum converges to 0.6761135 bits, whereas it vanishes at the
+    threshold. For a fixed alphabet of adjacent rotations and a common average state, we also determine
+    the exact memory dimension at every deadline. At any fixed error strictly between zero and one
+    half, the logarithm of the required dimension has the same order as the distance a positive rotation
+    word can reach at that deadline, capped by the number of axes.
+  authors:
+  - John Tripodo
+  responsible_maintainers:
+  - John Tripodo
+  license: Apache-2.0
+classification:
+  arxiv:
+  - quant-ph
+  - math.IT
+sources:
+- title: What memory reveals about a rotating bit
+  authors:
+  - John Tripodo
+  type: paper
+  relationship: formalizes
+  url: https://github.com/jjtripodo-lgtm/rotating-bit-lean/blob/e79eb43f0464bf79211885f555b18b4107b1d2bc/RotatingBit.pdf
+- title: M4 finite matrix data processing development
+  type: other
+  relationship: adapts
+  authors:
+  - John Tripodo
+  note: The Apache-2.0 Platypus modules are consolidated in MatrixDPI.lean. They supply the finite
+    measurement data-processing inequality and diagonal evaluation.
+automation:
+  methods:
+  - method: agent
+    tool_setup: OpenAI ChatGPT and Codex agents developed mathematical arguments, wrote and repaired
+      Lean proofs, prepared the manuscript and ran internal checks under John Tripodo’s direction.
+review:
+  status: agent-reviewed
+  notes: A fresh AI referee read the complete manuscript, checked the main declarations and reproduced
+    the spectral rows. No part of the paper has been checked and understood by a human.
+status:
+  scope: Finite complex Kraus devices and finite measurements. The all-word results use detector
+    pullback order. The deadline results require a common sign average. The separate real classification,
+    alternate amplitude cutoff, sharper entropy horizon corollary and decimal evaluations are outside
+    the nine comparison targets.
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  notes: The solution contains no placeholders. Challenge.lean contains one statement placeholder
+    per target.
+  known_gaps:
+  - The real classification and sharper entropy corollary are written results.
+alignment:
+  statements:
+  - source: Theorem 1 (measurement). One POVM from dense word tests and finite Kraus generators below
+      threshold.
+    lean: RotationMemory.concreteMeasurement
+    module: Information
+    status: proved
+  - source: Theorem 1 (converse). Realization of prescribed subset laws by a unitary machine.
+    lean: RotationMemory.theoremOneConverse
+    module: MemoryCore
+    status: proved
+  - source: Theorem 2. Common minimum in nats, with empty sets for infeasible budgets. Divide by
+      log 2 for bits.
+    lean: RotationMemory.theoremTwo
+    module: Information
+    status: proved
+  - source: Theorem 3. Limit in bits at an entropy-parametrized dimension rate.
+    lean: RotationMemory.actualLimit
+    module: Information
+    status: proved
+  - source: Theorem 3 (one missing level). Strictly positive limiting information at full visibility.
+      The displayed decimal is numerical.
+    lean: RotationMemory.missingJump
+    module: Information
+    status: proved
+  - source: Section 7 (threshold). Zero leakage at full visibility for arbitrary alphabets.
+    lean: RotationMemory.thresholdZero
+    module: Information
+    status: proved
+  - source: Theorem 4 (exact). Least dimension for a common average state at any deadline.
+    lean: RotationMemory.theoremFourExact
+    module: MemoryCore
+    status: proved
+  - source: Theorem 4 (compression). Deletion of r levels and the resulting probability error bound.
+    lean: RotationMemory.deadlineCompression
+    module: Information
+    status: proved
+  - source: Theorem 5. Two-sided bounds with a common deadline and half-amplitude radius for fixed
+      error.
+    lean: Steering.theoremFive
+    module: Noisy
+    status: proved

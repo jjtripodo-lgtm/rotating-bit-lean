@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "RotationMemory.theoremOneConverse",
+    "RotationMemory.theoremFourExact",
+    "RotationMemory.concreteMeasurement",
+    "RotationMemory.actualLimit",
+    "RotationMemory.missingJump",
+    "RotationMemory.theoremTwo",
+    "RotationMemory.thresholdZero",
+    "RotationMemory.deadlineCompression",
+    "Steering.theoremFive"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
